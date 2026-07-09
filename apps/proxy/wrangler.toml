@@ -1,0 +1,8 @@
+name = "reciclip-extract-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Stateless by design: no KV, D1, or Durable Object bindings. This worker
+# fetches a page, parses it, and returns JSON — it persists nothing about
+# the request or the extracted recipe.

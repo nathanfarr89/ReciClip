@@ -1,0 +1,30 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_PROXY_URL": "https://reciclip-extract-proxy.<your-subdomain>.workers.dev"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_PROXY_URL": "https://reciclip-extract-proxy.<your-subdomain>.workers.dev"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
