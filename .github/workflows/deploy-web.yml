@@ -1,0 +1,72 @@
+name: Deploy web build to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Export static web build
+        working-directory: apps/mobile
+        env:
+          # Repo-name subpath, since this deploys to a GitHub Pages *project*
+          # site (https://<user>.github.io/ReciClip/), not a user/org root site.
+          EXPO_PUBLIC_BASE_PATH: /ReciClip
+          # Set once apps/proxy is deployed: Settings -> Secrets and variables
+          # -> Actions -> Variables -> PROXY_URL. Extraction still works
+          # without it (on-device JSON-LD still gets attempted), it just has
+          # no proxy fallback for sites that JSON-LD parsing can't handle.
+          EXPO_PUBLIC_PROXY_URL: ${{ vars.PROXY_URL }}
+        run: npx expo export -p web
+
+      - name: Add .nojekyll
+        run: touch apps/mobile/dist/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/mobile/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

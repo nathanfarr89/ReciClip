@@ -2,6 +2,10 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "types": ["jest"]
+    "types": ["jest"],
+    // Plain tsc doesn't know Metro's .native/.web platform-suffix convention
+    // by default; this makes `tsc --noEmit` resolve the native variant when
+    // both exist. See tsconfig.web.json for the web-variant pass.
+    "moduleSuffixes": [".native", ""]
   }
 }

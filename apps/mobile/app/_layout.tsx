@@ -1,15 +1,13 @@
-import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Stack } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { db } from "../src/db/client";
 import { queryClient } from "../src/queryClient";
-import migrations from "../drizzle/migrations";
+import { useAppReady } from "../src/appReady";
 
 export default function RootLayout() {
-  const { success, error } = useMigrations(db, migrations);
+  const { ready, error } = useAppReady();
 
   if (error) {
     return (
@@ -20,7 +18,7 @@ export default function RootLayout() {
     );
   }
 
-  if (!success) {
+  if (!ready) {
     return (
       <View style={styles.center}>
         <ActivityIndicator />
